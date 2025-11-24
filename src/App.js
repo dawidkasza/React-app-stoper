@@ -1,25 +1,44 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState, useEffect } from "react";
+import Timer from "./components/Timer/Timer";
+import Controls from "./components/Controls/Controls";
 
-function App() {
+let timer = null;
+
+const App = () => {
+  const [time, setTime] = useState(0);
+
+  const start = () => {
+    if (timer) return;
+
+    const startTime = Date.now() - time;
+
+    timer = setInterval(() => {
+      setTime(Date.now() - startTime);
+    }, 100);
+  };
+
+  const stop = () => {
+    clearInterval(timer);
+    timer = null;
+  };
+
+  const reset = () => {
+    stop();
+    setTime(0);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Timer time={time} />
+      <Controls start={start} stop={stop} reset={reset} />
     </div>
   );
-}
+};
 
 export default App;
